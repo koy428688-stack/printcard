@@ -35,6 +35,9 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 .red{color:var(--r)}.blue{color:#2b6c8f}
 @media(max-width:700px){body{display:block}nav{width:auto;height:auto;position:static}}
 @media print{#lock~*{}body:has(#lock)>*{display:none!important}@page{size:A4 portrait;margin:0}body{display:block;background:#fff}nav,.no{display:none!important}main{padding:0}section{display:none!important}#print{display:block!important}.scroll{overflow:visible;background:none}#pages{zoom:1!important}.page{margin:0;break-after:page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.c .sname{right:auto;width:max-content;transform:translateX(-50%);line-height:1.7;z-index:2}
+.stamp{position:absolute;z-index:3;mix-blend-mode:multiply}
+[data-drag]{cursor:move;touch-action:none;user-select:none}
 </style></head><body>
 <nav><h1>ប្រព័ន្ធធ្វើកាតសិស្ស</h1>
 <button data-t="set" class="on">⚙️ ការកំណត់</button>
@@ -68,7 +71,12 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 
 <section id="print"><div class="no"><h2>ព្រីនកាត</h2><div class="g">
 <label>ជ្រើសតាម<select id="mode"><option value="all">ទាំងអស់</option><option value="cls">តាមថ្នាក់</option><option value="one">សិស្សម្នាក់</option></select></label>
-<label>ថ្នាក់ / សិស្ស<select id="pick"></select></label></div>
+<label>ថ្នាក់ / សិស្ស<select id="pick"></select></label>
+<label>ទំហំ Font ឈ្មោះសាលា<input type="range" data-live="fs" min="8" max="24" step="0.5"></label>
+<label>ត្រាសាលា<input type="file" id="stamp" accept="image/*"></label>
+<label>ទំហំត្រា<input type="range" data-live="sw" min="10" max="35"></label></div>
+<p>អូសឈ្មោះសាលា ឬត្រា លើកាត ដើម្បីរំកិល (អនុវត្តលើកាតទាំងអស់)។</p>
+<button class="b" id="repos">កំណត់ទីតាំងដើមវិញ</button><button class="b" id="nostamp">ដកត្រាចេញ</button>
 <button class="b x" id="go">ព្រីនកាត</button><span id="count"></span></div>
 <div class="scroll"><div id="pages" style="zoom:.7"></div></div></section>
 
@@ -92,14 +100,14 @@ const sorted=()=>[...D.st].sort((a,b)=>a.cls.localeCompare(b.cls,undefined,{nume
 function shrink(file,w,h,type){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;const f=type=='image/png'?Math.min:Math.max,r=f(w/i.width,h/i.height);x.drawImage(i,(w-i.width*r)/2,(h-i.height*r)/2,i.width*r,i.height*r);URL.revokeObjectURL(u);ok(c.toDataURL(type,.7))};i.onerror=no;i.src=u})}
 function card(s){const S=D.set,y=+S.year,T=(top,size,html,cls='',font='')=>`<div class="${cls}" style="top:${top}mm;font-size:${size}mm;${font?'font-family:var(--m)':''}">${html}</div>`;
 return`<article class="c">${T(1,2.6,'ព្រះរាជាណាចក្រកម្ពុជា','k')}<div class="band"></div>${T(5,2.3,'ជាតិ សាសនា ព្រះមហាក្សត្រ','k')}<img class="logo" src="${S.logo||EMBLEM}">
-<div style="left:12mm;top:11mm;font:2.6mm/1.8 var(--m)">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold 2.4mm serif">${esc(S.en)}</div><div style="left:2mm;right:2mm;top:27mm;height:.7mm;background:#6f8aa3"></div>
+<div class="sname" data-drag="c" style="left:${S.cx}mm;top:${S.cy}mm;font-size:${+S.fs}px">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold 2.4mm serif">${esc(S.en)}</div><div style="left:2mm;right:2mm;top:27mm;height:.7mm;background:#6f8aa3"></div>
 ${T(29,3.8,'ប័ណ្ណសម្គាល់ខ្លួនសិស្ស','red',1)}${T(37,2.8,'STUDENT’S CARD','blue')}
 ${T(42,2.4,`ឆ្នាំសិក្សា ${kn(y)}-${kn(y+1)}`,'blue')}
 <div class="info">${[['ថ្នាក់ទី',esc(s.cls),'red'],['អត្តលេខ',esc(s.id),''],['គោត្តនាម នាម',esc(s.name),''],['ភេទ',esc(s.sex),''],['ថ្ងៃខែឆ្នាំកំណើត',dmy(s.dob),'blue']].map(([l,v,c])=>`<span>${l}</span><span>:</span><span class="${c}">${v}</span>`).join('')}</div>
 <div style="top:65mm;font-size:2mm;text-align:right;right:2mm">${esc(S.place)}, ${kdate(S.date)}</div>
 <div style="left:24mm;top:68mm;font:2.7mm var(--m);color:var(--n)">នាយកសាលា</div>
 <div style="left:24mm;top:85mm;font:2.7mm var(--m)" class="red">${esc(S.boss)}</div>
-${s.photo?`<img class="ph" src="${s.photo}">`:'<span class="ph"></span>'}</article>`}
+${s.photo?`<img class="ph" src="${s.photo}">`:'<span class="ph"></span>'}${S.stamp?`<img class="stamp" data-drag="s" src="${S.stamp}" style="left:${S.sx}mm;top:${S.sy}mm;width:${+S.sw}mm">`:''}</article>`}
 function table(){const q=$('q').value.toLowerCase();$('tb').innerHTML='<tr><th>រូប<th>អត្តលេខ<th>ឈ្មោះ<th>ភេទ<th>កំណើត<th>ថ្នាក់<th></tr>'+(sorted().filter(s=>(s.id+s.name+s.cls).toLowerCase().includes(q)).map(s=>`<tr><td>${s.photo?`<img src="${s.photo}">`:''}<td>${esc(s.id)}<td>${esc(s.name)}<td>${esc(s.sex)}<td>${dmy(s.dob)}<td>${esc(s.cls)}<td><button class="b" data-e="${esc(s.id)}">កែ</button><button class="b x" data-d="${esc(s.id)}">លុប</button></tr>`).join('')||'<tr><td colspan="7">មិនទាន់មានសិស្ស។ បញ្ចូលខាងលើ ឬនាំចូលពី Excel។</tr>')}
 function picks(){const m=$('mode').value,old=$('pick').value;const o=m=='cls'?[...new Set(sorted().map(s=>s.cls))].map(c=>[c,c]):m=='one'?sorted().map(s=>[s.id,`${s.cls} - ${s.name} (${s.id})`]):[];$('pick').innerHTML=o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(o.some(x=>x[0]==old))$('pick').value=old;$('pick').disabled=m=='all';pages()}
 function pages(){const m=$('mode').value,v=$('pick').value,l=sorted().filter(s=>m=='all'||(m=='cls'?s.cls==v:s.id==v));let h='';for(let i=0;i<l.length;i+=9)h+=`<div class="page">${l.slice(i,i+9).map(card).join('')}</div>`;$('pages').innerHTML=h;$('count').textContent=`${l.length} កាត, ${Math.ceil(l.length/9)} ទំព័រ`}
@@ -107,7 +115,7 @@ const render=()=>{table();picks()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');render()});
 for(let y=2026;y<=2039;y++)$('year').add(new Option(`${kn(y)}-${kn(y+1)}`,y));
 document.querySelectorAll('[data-s]').forEach(e=>{e.value=D.set[e.dataset.s];e.onchange=()=>{D.set[e.dataset.s]=e.value;store()}});
-$('logo').onchange=async e=>{if(e.target.files[0]){D.set.logo=await shrink(e.target.files[0],120,150,'image/png');store()}};
+$('logo').onchange=async e=>{if(e.target.files[0]){D.set.logo=await fit(e.target.files[0],120,150);store()}};
 function reset(){edit=null;['id','name','dob','photo'].forEach(i=>$(i).value='')}
 $('clear').onclick=reset;
 $('save').onclick=async()=>{const s={};['id','name','sex','dob','cls'].forEach(k=>s[k]=$(k).value.trim());if(!s.id||!s.name||!s.cls)return alert('សូមបញ្ចូលអត្តលេខ ឈ្មោះ និងថ្នាក់។');if(s.id!==edit&&D.st.some(x=>x.id===s.id))return alert('អត្តលេខនេះមានរួចហើយ។');const old=D.st.find(x=>x.id===edit),f=$('photo').files[0];s.photo=f?await shrink(f,180,222,'image/jpeg'):old?.photo||'';if(old)D.st[D.st.indexOf(old)]=s;else D.st.push(s);store();reset();table()};
@@ -118,9 +126,20 @@ function xlsx(rows,name,settings){const w=XLSX.utils.book_new(),a=XLSX.utils.aoa
 $('tpl').onclick=()=>xlsx([['8948','ឈ្មោះគំរូ','ស្រី','28-10-2013','9A','']],'student-template.xlsx');
 $('exp').onclick=()=>xlsx(D.st.map(s=>F.map(k=>k=='dob'?dmy(s[k]):s[k])),'student-cards-backup.xlsx',true);
 function iso(v){if(typeof v=='number'){const d=XLSX.SSF.parse_date_code(v);v=`${d.d}-${d.m}-${d.y}`}let p=String(v).trim().split(/[-\/.]/);if(p.length!=3)return'';if(p[0].length!=4)p.reverse();return`${p[0]}-${p[1].padStart(2,'0')}-${p[2].padStart(2,'0')}`}
-document.querySelectorAll('.imp').forEach(el=>el.onchange=async()=>{try{const w=XLSX.read(await el.files[0].arrayBuffer()),rows=XLSX.utils.sheet_to_json(w.Sheets.Students||w.Sheets[w.SheetNames[0]],{defval:''});let n=0,skip=0;for(const r of rows){const s={};F.forEach((k,i)=>s[k]=String(r[H[i]]??'').trim());s.dob=iso(r[H[3]]);if(!s.id||!s.name){skip++;continue}const i=D.st.findIndex(x=>x.id===s.id);if(i<0)D.st.push(s);else{s.photo=s.photo||D.st[i].photo;D.st[i]=s}if(!s.photo.startsWith('data:image/'))s.photo='';else s.photo=s.photo.replace(/["<>]/g,'');n++}if(w.Sheets.Settings){XLSX.utils.sheet_to_json(w.Sheets.Settings,{header:1}).forEach(([k,v])=>{if(k in D.set)D.set[k]=String(v??'')});if(!D.set.logo.startsWith('data:image/'))D.set.logo='';D.set.logo=D.set.logo.replace(/["<>]/g,'');document.querySelectorAll('[data-s]').forEach(e=>e.value=D.set[e.dataset.s])}store();render();alert(`បាននាំចូល ${n} នាក់, រំលង ${skip}`)}catch(e){alert('មិនអាចអាន File នេះបានទេ។ សូមប្រើ File គំរូ។')}el.value=''});
+document.querySelectorAll('.imp').forEach(el=>el.onchange=async()=>{try{const w=XLSX.read(await el.files[0].arrayBuffer()),rows=XLSX.utils.sheet_to_json(w.Sheets.Students||w.Sheets[w.SheetNames[0]],{defval:''});let n=0,skip=0;for(const r of rows){const s={};F.forEach((k,i)=>s[k]=String(r[H[i]]??'').trim());s.dob=iso(r[H[3]]);if(!s.id||!s.name){skip++;continue}const i=D.st.findIndex(x=>x.id===s.id);if(i<0)D.st.push(s);else{s.photo=s.photo||D.st[i].photo;D.st[i]=s}if(!s.photo.startsWith('data:image/'))s.photo='';else s.photo=s.photo.replace(/["<>]/g,'');n++}if(w.Sheets.Settings){XLSX.utils.sheet_to_json(w.Sheets.Settings,{header:1}).forEach(([k,v])=>{if(k in D.set)D.set[k]=String(v??'')});if(!D.set.logo.startsWith('data:image/'))D.set.logo='';D.set.logo=D.set.logo.replace(/["<>]/g,'');if(!D.set.stamp.startsWith('data:image/'))D.set.stamp='';D.set.stamp=D.set.stamp.replace(/["<>]/g,'');document.querySelectorAll('[data-live]').forEach(e=>e.value=D.set[e.dataset.live]);document.querySelectorAll('[data-s]').forEach(e=>e.value=D.set[e.dataset.s])}store();render();alert(`បាននាំចូល ${n} នាក់, រំលង ${skip}`)}catch(e){alert('មិនអាចអាន File នេះបានទេ។ សូមប្រើ File គំរូ។')}el.value=''});
 $('wipe').onclick=()=>{if(confirm('លុបសិស្សទាំងអស់? សូម Backup ជាមុន។')){D.st=[];store();render()}};
 $('mode').onchange=picks;$('pick').onchange=pages;$('go').onclick=()=>print();
+D.set={fs:'16',cx:36.5,cy:10.5,sx:25,sy:66,sw:'22',stamp:'',...D.set};
+async function fit(f,w,h){let u;do{u=await shrink(f,Math.round(w),Math.round(h),'image/png');w*=.85;h*=.85}while(u.length>32000);return u}
+document.querySelectorAll('[data-live]').forEach(e=>{e.value=D.set[e.dataset.live];e.oninput=()=>{D.set[e.dataset.live]=e.value;store();pages()}});
+$('stamp').onchange=async e=>{if(e.target.files[0]){D.set.stamp=await fit(e.target.files[0],220,220);store();pages()}};
+$('nostamp').onclick=()=>{D.set.stamp='';$('stamp').value='';store();pages()};
+$('repos').onclick=()=>{Object.assign(D.set,{cx:36.5,cy:10.5,sx:25,sy:66});store();pages()};
+let drag=null;
+$('pages').onpointerdown=e=>{const el=e.target.closest('[data-drag]');if(!el)return;e.preventDefault();const k=el.dataset.drag;drag={k,x:e.clientX,y:e.clientY,a:+D.set[k+'x'],b:+D.set[k+'y'],mm:el.parentElement.getBoundingClientRect().width/63}};
+addEventListener('pointermove',e=>{if(!drag)return;const{k,x,y,a,b,mm}=drag,X=Math.max(0,Math.min(k=='c'?63:58,a+(e.clientX-x)/mm)),Y=Math.max(0,Math.min(87,b+(e.clientY-y)/mm));D.set[k+'x']=X;D.set[k+'y']=Y;document.querySelectorAll(`[data-drag="${k}"]`).forEach(el=>{el.style.left=X+'mm';el.style.top=Y+'mm'})});
+addEventListener('pointerup',()=>{if(drag){drag=null;store()}});
+addEventListener('pointercancel',()=>{if(drag){drag=null;store()}});
 render();
 </script><div id="lock" style="position:fixed;inset:0;z-index:99;background:#1d3557;display:flex;align-items:center;justify-content:center;padding:16px">
 <div style="background:#fff;border-radius:12px;padding:22px;width:340px;max-height:100%;overflow:auto">
