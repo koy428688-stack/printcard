@@ -74,6 +74,8 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 <label>ជ្រើសតាម<select id="mode"><option value="all">ទាំងអស់</option><option value="cls">តាមថ្នាក់</option><option value="one">សិស្សម្នាក់</option></select></label>
 <label>ថ្នាក់ / សិស្ស<select id="pick"></select></label>
 <label>ទំហំ Font ឈ្មោះសាលា<input type="range" data-live="fs" min="8" max="24" step="0.5"></label>
+<label>ទំហំ Font ឈ្មោះអង់គ្លេស<input type="range" data-live="fe" min="6" max="16" step="0.5"></label>
+<label><input type="checkbox" id="noboss" style="display:inline;width:auto"> ដកពាក្យ «នាយកសាលា» ចេញ</label>
 <label>ត្រាសាលា<input type="file" id="stamp" accept="image/*"></label>
 <label>ទំហំត្រា<input type="range" data-live="sw" min="10" max="35"></label></div>
 <p>អូសឈ្មោះសាលា ឬត្រា លើកាត ដើម្បីរំកិល (អនុវត្តលើកាតទាំងអស់)។</p>
@@ -101,12 +103,12 @@ const sorted=()=>[...D.st].sort((a,b)=>a.cls.localeCompare(b.cls,undefined,{nume
 function shrink(file,w,h,type){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;const f=type=='image/png'?Math.min:Math.max,r=f(w/i.width,h/i.height);x.drawImage(i,(w-i.width*r)/2,(h-i.height*r)/2,i.width*r,i.height*r);URL.revokeObjectURL(u);ok(c.toDataURL(type,.7))};i.onerror=no;i.src=u})}
 function card(s){const S=D.set,y=+S.year,T=(top,size,html,cls='',font='')=>`<div class="${cls}" style="top:${top}mm;font-size:${size}mm;${font?'font-family:var(--m)':''}">${html}</div>`;
 return`<article class="c"><div class="band"></div>${T(1,2.6,'ព្រះរាជាណាចក្រកម្ពុជា','k')}${T(5,2.3,'ជាតិ សាសនា ព្រះមហាក្សត្រ','k')}<img class="logo" src="${S.logo||EMBLEM}">
-<div class="sname" data-drag="c" style="left:${S.cx}mm;top:${S.cy}mm;font-size:${+S.fs}px">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold 2.4mm serif">${esc(S.en)}</div><div style="left:2mm;right:2mm;top:27mm;height:.7mm;background:#6f8aa3"></div>
+<div class="sname" data-drag="c" style="left:${S.cx}mm;top:${S.cy}mm;font-size:${+S.fs}px">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold ${+S.fe}px serif">${esc(S.en)}</div><div style="left:2mm;right:2mm;top:27mm;height:.7mm;background:#6f8aa3"></div>
 ${T(29,3.8,'ប័ណ្ណសម្គាល់ខ្លួនសិស្ស','red',1)}${T(37,2.8,'STUDENT’S CARD','blue')}
 ${T(42,2.4,`ឆ្នាំសិក្សា ${kn(y)}-${kn(y+1)}`,'blue')}
 <div class="info">${[['ថ្នាក់ទី',esc(s.cls),'red'],['អត្តលេខ',esc(s.id),''],['គោត្តនាម នាម',esc(s.name),''],['ភេទ',esc(s.sex),''],['ថ្ងៃខែឆ្នាំកំណើត',dmy(s.dob),'blue']].map(([l,v,c])=>`<span>${l}</span><span>:</span><span class="${c}">${v}</span>`).join('')}</div>
-<div style="top:65mm;font-size:2mm;text-align:right;right:2mm">${esc(S.place)}, ${kdate(S.date)}</div>
-<div style="left:24mm;top:68mm;font:2.7mm var(--m);color:var(--n)">នាយកសាលា</div>
+<div style="top:65mm;font-size:2.4mm;font-family:var(--t);text-align:right;right:2mm">${esc(S.place)}, ${kdate(S.date)}</div>
+${S.noboss?'':'<div style="left:24mm;top:68mm;font:2.7mm var(--m);color:var(--n)">នាយកសាលា</div>'}
 <div style="left:24mm;top:85mm;font:2.7mm var(--m)" class="red">${esc(S.boss)}</div>
 ${s.photo?`<img class="ph" src="${s.photo}">`:'<span class="ph"></span>'}${S.stamp?`<img class="stamp" data-drag="s" src="${S.stamp}" style="left:${S.sx}mm;top:${S.sy}mm;width:${+S.sw}mm">`:''}</article>`}
 function table(){const q=$('q').value.toLowerCase();$('tb').innerHTML='<tr><th>រូប<th>អត្តលេខ<th>ឈ្មោះ<th>ភេទ<th>កំណើត<th>ថ្នាក់<th></tr>'+(sorted().filter(s=>(s.id+s.name+s.cls).toLowerCase().includes(q)).map(s=>`<tr><td>${s.photo?`<img src="${s.photo}">`:''}<td>${esc(s.id)}<td>${esc(s.name)}<td>${esc(s.sex)}<td>${dmy(s.dob)}<td>${esc(s.cls)}<td><button class="b" data-e="${esc(s.id)}">កែ</button><button class="b x" data-d="${esc(s.id)}">លុប</button></tr>`).join('')||'<tr><td colspan="7">មិនទាន់មានសិស្ស។ បញ្ចូលខាងលើ ឬនាំចូលពី Excel។</tr>')}
@@ -124,40 +126,59 @@ $('tb').onclick=e=>{const{e:ed,d}=e.target.dataset;if(ed){const s=D.st.find(x=>x
 $('photos').onchange=async e=>{let n=0;for(const f of e.target.files){const s=D.st.find(x=>x.id===f.name.replace(/\.[^.]+$/,''));if(s){s.photo=await shrink(f,180,222,'image/jpeg');n++}}store();table();alert(`បានភ្ជាប់រូបថត ${n}/${e.target.files.length}`);e.target.value=''};
 const H=['អត្តលេខ','ឈ្មោះ','ភេទ','ថ្ងៃខែឆ្នាំកំណើត','ថ្នាក់','រូបថត'],F=['id','name','sex','dob','cls','photo'];
 function xlsx(rows,name,settings){const w=XLSX.utils.book_new(),a=XLSX.utils.aoa_to_sheet([H,...rows]);a['!cols']=[10,24,8,20,8,12].map(wch=>({wch}));XLSX.utils.book_append_sheet(w,a,'Students');if(settings)XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(Object.entries(D.set)),'Settings');XLSX.writeFile(w,name)}
-$('tpl').onclick=()=>xlsx([['8948','ឈ្មោះគំរូ','ស្រី','28-10-2013','9A','']],'student-template.xlsx');
+$('tpl').onclick=()=>{const w=XLSX.utils.book_new(),a=XLSX.utils.aoa_to_sheet([['ល.រ','អត្តលេខ','គោត្តនាមនាម','','ភេទ','','ថ្ងៃខែឆ្នាំកំណើត','','','ថ្នាក់'],[1,1001,'គោត្តនាម','នាមគំរូ','','ស',28,10,2013,'7C']]);a['!merges']=['C1:D1','E1:F1','G1:I1'].map(XLSX.utils.decode_range);a['!cols']=[6,10,12,18,5,5,6,6,8,8].map(wch=>({wch}));XLSX.utils.book_append_sheet(w,a,'7C');XLSX.writeFile(w,'student-template.xlsx')};
 $('exp').onclick=()=>xlsx(D.st.map(s=>F.map(k=>k=='dob'?dmy(s[k]):s[k])),'student-cards-backup.xlsx',true);
 function iso(v){if(typeof v=='number'){const d=XLSX.SSF.parse_date_code(v);v=`${d.d}-${d.m}-${d.y}`}let p=String(v).trim().split(/[-\/.]/);if(p.length!=3)return'';if(p[0].length!=4)p.reverse();return`${p[0]}-${p[1].padStart(2,'0')}-${p[2].padStart(2,'0')}`}
-document.querySelectorAll('.imp').forEach(el=>el.onchange=async()=>{try{const w=XLSX.read(await el.files[0].arrayBuffer()),rows=XLSX.utils.sheet_to_json(w.Sheets.Students||w.Sheets[w.SheetNames[0]],{defval:''});let n=0,skip=0;for(const r of rows){const s={};F.forEach((k,i)=>s[k]=String(r[H[i]]??'').trim());s.dob=iso(r[H[3]]);if(!s.id||!s.name){skip++;continue}const i=D.st.findIndex(x=>x.id===s.id);if(i<0)D.st.push(s);else{s.photo=s.photo||D.st[i].photo;D.st[i]=s}if(!s.photo.startsWith('data:image/'))s.photo='';else s.photo=s.photo.replace(/["<>]/g,'');n++}if(w.Sheets.Settings){XLSX.utils.sheet_to_json(w.Sheets.Settings,{header:1}).forEach(([k,v])=>{if(k in D.set)D.set[k]=String(v??'')});if(!D.set.logo.startsWith('data:image/'))D.set.logo='';D.set.logo=D.set.logo.replace(/["<>]/g,'');if(!D.set.stamp.startsWith('data:image/'))D.set.stamp='';D.set.stamp=D.set.stamp.replace(/["<>]/g,'');document.querySelectorAll('[data-live]').forEach(e=>e.value=D.set[e.dataset.live]);document.querySelectorAll('[data-s]').forEach(e=>e.value=D.set[e.dataset.s])}store();render();alert(`បាននាំចូល ${n} នាក់, រំលង ${skip}`)}catch(e){alert('មិនអាចអាន File នេះបានទេ។ សូមប្រើ File គំរូ។')}el.value=''});
+function readRows(ws){const a=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),t=v=>String(v??'').trim();
+if(t(a[0]?.[0])!=='ល.រ')return XLSX.utils.sheet_to_json(ws,{defval:''});
+return a.slice(1).filter(r=>/^\d+$/.test(t(r[0]))&&t(r[1])&&(t(r[2])||t(r[3]))).map(r=>({'អត្តលេខ':r[1],'ឈ្មោះ':[t(r[2]),t(r[3])].filter(Boolean).join(' '),'ភេទ':t(r[5])?'ស្រី':t(r[4])?'ប្រុស':'','ថ្ងៃខែឆ្នាំកំណើត':t(r[6])&&t(r[7])&&t(r[8])?`${t(r[6])}-${t(r[7])}-${t(r[8])}`:'','ថ្នាក់':r[9],'រូបថត':''}))}
+document.querySelectorAll('.imp').forEach(el=>el.onchange=async()=>{try{const w=XLSX.read(await el.files[0].arrayBuffer()),rows=readRows(w.Sheets.Students||w.Sheets[w.SheetNames[0]]);let n=0,skip=0;for(const r of rows){const s={};F.forEach((k,i)=>s[k]=String(r[H[i]]??'').trim());s.dob=iso(r[H[3]]);if(!s.id||!s.name){skip++;continue}const i=D.st.findIndex(x=>x.id===s.id);if(i<0)D.st.push(s);else{s.photo=s.photo||D.st[i].photo;D.st[i]=s}if(!s.photo.startsWith('data:image/'))s.photo='';else s.photo=s.photo.replace(/["<>]/g,'');n++}if(w.Sheets.Settings){XLSX.utils.sheet_to_json(w.Sheets.Settings,{header:1}).forEach(([k,v])=>{if(k in D.set)D.set[k]=String(v??'')});if(!D.set.logo.startsWith('data:image/'))D.set.logo='';D.set.logo=D.set.logo.replace(/["<>]/g,'');if(!D.set.stamp.startsWith('data:image/'))D.set.stamp='';D.set.stamp=D.set.stamp.replace(/["<>]/g,'');document.querySelectorAll('[data-live]').forEach(e=>e.value=D.set[e.dataset.live]);$('noboss').checked=!!D.set.noboss;document.querySelectorAll('[data-s]').forEach(e=>e.value=D.set[e.dataset.s])}store();render();alert(`បាននាំចូល ${n} នាក់, រំលង ${skip}`)}catch(e){alert('មិនអាចអាន File នេះបានទេ។ សូមប្រើ File គំរូ។')}el.value=''});
 $('wipe').onclick=()=>{if(confirm('លុបសិស្សទាំងអស់? សូម Backup ជាមុន។')){D.st=[];store();render()}};
 $('mode').onchange=picks;$('pick').onchange=pages;$('go').onclick=()=>print();
-D.set={fs:'16',cx:36.5,cy:10.5,sx:25,sy:66,sw:'22',stamp:'',...D.set};
+D.set={fe:'9',noboss:'',fs:'16',cx:36.5,cy:10.5,sx:25,sy:66,sw:'22',stamp:'',...D.set};
 async function fit(f,w,h){let u;do{u=await shrink(f,Math.round(w),Math.round(h),'image/png');w*=.85;h*=.85}while(u.length>32000);return u}
 document.querySelectorAll('[data-live]').forEach(e=>{e.value=D.set[e.dataset.live];e.oninput=()=>{D.set[e.dataset.live]=e.value;store();pages()}});
 $('stamp').onchange=async e=>{if(e.target.files[0]){D.set.stamp=await fit(e.target.files[0],220,220);store();pages()}};
 $('nostamp').onclick=()=>{D.set.stamp='';$('stamp').value='';store();pages()};
 $('repos').onclick=()=>{Object.assign(D.set,{cx:36.5,cy:10.5,sx:25,sy:66});store();pages()};
+$('noboss').checked=!!D.set.noboss;$('noboss').onchange=e=>{D.set.noboss=e.target.checked?'1':'';store();pages()};
 let drag=null;
 $('pages').onpointerdown=e=>{const el=e.target.closest('[data-drag]');if(!el)return;e.preventDefault();const k=el.dataset.drag;drag={k,x:e.clientX,y:e.clientY,a:+D.set[k+'x'],b:+D.set[k+'y'],mm:el.parentElement.getBoundingClientRect().width/63}};
 addEventListener('pointermove',e=>{if(!drag)return;const{k,x,y,a,b,mm}=drag,X=Math.max(0,Math.min(k=='c'?63:58,a+(e.clientX-x)/mm)),Y=Math.max(0,Math.min(87,b+(e.clientY-y)/mm));D.set[k+'x']=X;D.set[k+'y']=Y;document.querySelectorAll(`[data-drag="${k}"]`).forEach(el=>{el.style.left=X+'mm';el.style.top=Y+'mm'})});
 addEventListener('pointerup',()=>{if(drag){drag=null;store()}});
 addEventListener('pointercancel',()=>{if(drag){drag=null;store()}});
 render();
-</script><div id="lock" style="position:fixed;inset:0;z-index:99;background:#1d3557;display:flex;align-items:center;justify-content:center;padding:16px">
+</script><div id="lock" style="position:fixed;inset:0;z-index:98;background:#1d3557;display:flex;align-items:center;justify-content:center;padding:16px">
 <div style="background:#fff;border-radius:12px;padding:22px;width:340px;max-height:100%;overflow:auto">
-<h2>ត្រូវការការអនុញ្ញាត</h2><p>លេខម៉ាស៊ីន៖ <b id="mid" style="font:20px monospace;user-select:all"></b></p>
-<label>លេខកូដអនុញ្ញាត (ទទួលពី admin)<input id="code"></label><button class="b" id="enter">ចូលប្រើ</button>
-<details><summary>សម្រាប់ admin</summary><label>លេខសម្ងាត់ admin<input type="password" id="pw"></label><label>លេខម៉ាស៊ីនដែលស្នើ<input id="target"></label><button class="b" id="gen">អនុញ្ញាត / បង្កើតកូដ</button><p id="out" style="font:20px monospace;user-select:all"></p></details></div></div>
+<h2>ស្នើសុំប្រើប្រាស់</h2><p>លេខម៉ាស៊ីន៖ <b id="mid"></b></p>
+<label>ឈ្មោះ<input id="uname"></label><label>លេខទូរស័ព្ទ<input id="uphone" type="tel"></label>
+<button class="b" id="ask">ផ្ញើសំណើទៅ Admin</button><button class="b" id="chk">ពិនិត្យការអនុញ្ញាត</button>
+<p id="msg"></p><button class="b x" id="adm1">ចូលជា Admin</button></div></div>
+<div id="admin" class="no" hidden style="position:fixed;inset:0;z-index:99;background:#fff;overflow:auto;padding:18px">
+<h2>ផ្ទាំង Admin</h2><button class="b x" id="aclose">បិទ</button>
+<label>លេខសម្ងាត់ Admin<input type="password" id="apw"></label>
+<button class="b" id="aload">បង្ហាញសំណើ</button><p id="amsg"></p><div class="scroll"><table id="atb"></table></div></div>
 <script>
-(async()=>{const g=i=>document.getElementById(i),H='8c2f9850d042f296f13b98048cd467de3f8125270efb7942cd5ee22e15592d77';
-const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-const code=async m=>(await sha(m+'|'+H)).slice(0,8);
-let m,c;try{m=localStorage.getItem('machineId');c=localStorage.getItem('machineCode')}catch(e){}
-if(!m){m=[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();try{localStorage.setItem('machineId',m)}catch(e){}}
-g('mid').textContent=m;g('target').value=m;
-const open=v=>{try{localStorage.setItem('machineCode',v)}catch(e){}g('lock').remove()};
-if(c===await code(m))return g('lock').remove();
-g('enter').onclick=async()=>{const v=g('code').value.trim().toUpperCase();v===await code(m)?open(v):alert('លេខកូដមិនត្រឹមត្រូវ')};
-g('gen').onclick=async()=>{if((await sha(g('pw').value)).toLowerCase()!==H)return alert('លេខសម្ងាត់ admin មិនត្រឹមត្រូវ');const t=g('target').value.trim().toUpperCase(),v=await code(t);g('pw').value='';t===m?open(v):g('out').textContent=v};
+(()=>{
+const API='https://script.google.com/macros/s/AKfycbyE2mM51en6jtsLtJps7U4bJNNr7jiywOZ2S51rBf9sB4waLwTL6RslBgMMmOmgAsYP/exec';
+const g=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let key=get('deviceKey');
+if(!key){key=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');put('deviceKey',key)}
+g('mid').textContent=key.slice(0,8).toUpperCase();
+const call=async q=>{if(!API.startsWith('https://'))throw Error('មិនទាន់ដាក់ Web App URL');const r=await (await fetch(API,{method:'POST',body:JSON.stringify(q)})).json();if(r.error)throw Error(r.error);return r};
+const names={none:'មិនទាន់ផ្ញើសំណើ',pending:'កំពុងរង់ចាំ admin អនុញ្ញាត',approved:'បានអនុញ្ញាត',blocked:'មិនត្រូវបានអនុញ្ញាត'};
+function apply(st){const m=g('msg');if(m)m.textContent=names[st]||st;if(st==='approved'){put('okAt',Date.now());g('lock')?.remove()}else put('okAt',0)}
+async function check(){try{const st=(await call({action:'status',key})).status;if(st!=='approved'&&!g('lock')){put('okAt',0);return location.reload()}apply(st)}catch(e){g('msg')&&(g('msg').textContent=e.message)}}
+if(Date.now()-get('okAt')<7*864e5)g('lock').remove();
+g('ask').onclick=async()=>{const name=g('uname').value.trim(),phone=g('uphone').value.trim();if(!name||!phone)return g('msg').textContent='សូមបញ្ចូលឈ្មោះ និងលេខទូរស័ព្ទ';g('msg').textContent='កំពុងផ្ញើ...';try{apply((await call({action:'request',key,name,phone})).status)}catch(e){g('msg').textContent=e.message}};
+g('chk').onclick=check;
+const nb=document.createElement('button');nb.textContent='🔑 Admin';document.querySelector('nav').append(nb);
+nb.onclick=g('adm1').onclick=()=>g('admin').hidden=false;
+g('aclose').onclick=()=>{g('admin').hidden=true;g('apw').value='';g('atb').innerHTML='';check()};
+async function admin(extra){g('amsg').textContent='កំពុងដំណើរការ...';try{const{users}=await call({action:'list',pass:g('apw').value,...extra});g('amsg').textContent=users.length+' សំណើ';g('atb').innerHTML='<tr><th>លេខម៉ាស៊ីន<th>ឈ្មោះ<th>ទូរស័ព្ទ<th>ស្ថានភាព<th></tr>'+users.reverse().map(u=>`<tr><td>${esc(u.code)}<td>${esc(u.name)}<td>${esc(u.phone)}<td>${esc(names[u.status]||u.status)}<td><button class="b" data-k="${esc(u.key)}" data-v="approved">អនុញ្ញាត</button><button class="b x" data-k="${esc(u.key)}" data-v="blocked">បិទ</button></tr>`).join('')}catch(e){g('amsg').textContent=e.message}}
+g('aload').onclick=()=>admin();
+g('atb').onclick=e=>{const{k,v}=e.target.dataset;if(k)admin({action:'set',key:k,status:v})};
+check();
 })();
 </script>
 </body></html>
