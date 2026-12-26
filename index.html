@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ប្រព័ន្ធធ្វើកាតសិស្ស</title>
+<link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--n:#1d3557;--r:#c8202f;--bg:#eef2f5;--m:'Khmer OS Muol','Khmer OS Muol Light','Moul',serif;--t:'Khmer OS Siemreap','Siemreap',sans-serif}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--t);background:var(--bg);color:#1b2430;display:flex;min-height:100vh}
+nav{width:220px;background:var(--n);padding:16px 10px;position:sticky;top:0;height:100vh;flex:none}
+nav h1{font:16px/2 var(--m);color:#ffd977;text-align:center;margin-bottom:14px}
+nav button{display:flex;gap:10px;width:100%;background:none;border:0;color:#fff;font:14px/2 var(--m);padding:8px 10px;border-radius:8px;text-align:left}
+nav button.on{background:#fff;color:var(--n)}
+main{flex:1;padding:22px;min-width:0}
+section{display:none}section.on{display:block}
+h2{font:20px/2 var(--m);color:var(--n);margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;background:#fff;padding:14px;border-radius:10px;margin-bottom:12px}
+label{font-size:13px;display:block}
+input,select{display:block;width:100%;font:14px var(--t);padding:6px;border:1px solid #b8c4d0;border-radius:6px;margin-top:3px}
+.b{font:14px var(--t);background:var(--n);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;margin:0 6px 8px 0;display:inline-block}
+.b.x{background:var(--r)}
+.scroll{overflow:auto;background:#fff;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:6px 10px;border-bottom:1px solid #e1e6ec;text-align:left}
+td img{width:30px;height:38px;object-fit:cover;display:block}
+.page{width:210mm;height:297mm;background:#fff;padding:8mm 7.5mm;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:91.7mm;gap:3mm;justify-content:center;align-content:start;margin:0 0 14px;overflow:hidden}
+.c{font-family:var(--m);position:relative;border:.3mm solid #7d92a6;background:#fbfbfa;overflow:hidden;text-align:center;color:#222;white-space:nowrap;line-height:1.5}
+.c div{position:absolute;left:0;right:0}
+.c .info{top:46mm;left:3mm;right:1.5mm;display:grid;grid-template-columns:max-content max-content 1fr;column-gap:1.2mm;text-align:left;font-size:2.3mm;line-height:3.7mm}
+.c b{font-weight:400}
+.k{font-family:var(--m);color:#9a7418;font-size:2.4mm}
+.band{top:7.5mm;height:13mm;background:#f3cdd5}
+.logo{position:absolute;left:2mm;top:7mm;width:10mm;height:12.5mm;object-fit:contain}
+.ph{position:absolute;left:3mm;bottom:3mm;width:17mm;height:21mm;border:.3mm solid #333;object-fit:cover}
+.red{color:var(--r)}.blue{color:#2b6c8f}
+@media(max-width:700px){body{display:block}nav{width:auto;height:auto;position:static}}
+@media print{#lock~*{}body:has(#lock)>*{display:none!important}@page{size:A4 portrait;margin:0}body{display:block;background:#fff}nav,.no{display:none!important}main{padding:0}section{display:none!important}#print{display:block!important}.scroll{overflow:visible;background:none}#pages{zoom:1!important}.page{margin:0;break-after:page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<nav><h1>ប្រព័ន្ធធ្វើកាតសិស្ស</h1>
+<button data-t="set" class="on">⚙️ ការកំណត់</button>
+<button data-t="stu">🧑‍🎓 សិស្ស</button>
+<button data-t="print">🖨️ ព្រីនកាត</button>
+<button data-t="bak">💾 Backup</button></nav>
+<main>
+<section id="set" class="on"><h2>ការកំណត់</h2><div class="g">
+<label>ឈ្មោះសាលា (ខ្មែរ)<input data-s="km"></label>
+<label>ឈ្មោះសាលា (អង់គ្លេស)<input data-s="en"></label>
+<label>ឆ្នាំសិក្សា<select data-s="year" id="year"></select></label>
+<label>ធ្វើនៅ<input data-s="place"></label>
+<label>កាលបរិច្ឆេទ<input type="date" data-s="date"></label>
+<label>ឈ្មោះនាយកសាលា<input data-s="boss"></label>
+<label>ឡូហ្គោ<input type="file" id="logo" accept="image/*"></label>
+</div><p>ការកែប្រែត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិ។</p></section>
+
+<section id="stu"><h2>បញ្ចូលឈ្មោះសិស្ស</h2><div class="g">
+<label>អត្តលេខ<input id="id"></label>
+<label>គោត្តនាម និងនាម<input id="name"></label>
+<label>ភេទ<select id="sex"><option>ស្រី</option><option>ប្រុស</option></select></label>
+<label>ថ្ងៃខែឆ្នាំកំណើត<input type="date" id="dob"></label>
+<label>ថ្នាក់<input id="cls" placeholder="9A"></label>
+<label>រូបថត<input type="file" id="photo" accept="image/*"></label></div>
+<button class="b" id="save">រក្សាទុកសិស្ស</button><button class="b" id="clear">សម្អាតទម្រង់</button><br>
+<button class="b" id="tpl">ទាញយក File គំរូ Excel</button>
+<label class="b">នាំចូលពី Excel<input type="file" class="imp" accept=".xlsx,.xls" hidden></label>
+<label class="b">នាំចូលរូបថតច្រើន (ឈ្មោះ File = អត្តលេខ)<input type="file" id="photos" accept="image/*" multiple hidden></label>
+<input id="q" placeholder="ស្វែងរក ឈ្មោះ អត្តលេខ ថ្នាក់" style="margin-bottom:8px">
+<div class="scroll"><table id="tb"></table></div></section>
+
+<section id="print"><div class="no"><h2>ព្រីនកាត</h2><div class="g">
+<label>ជ្រើសតាម<select id="mode"><option value="all">ទាំងអស់</option><option value="cls">តាមថ្នាក់</option><option value="one">សិស្សម្នាក់</option></select></label>
+<label>ថ្នាក់ / សិស្ស<select id="pick"></select></label></div>
+<button class="b x" id="go">ព្រីនកាត</button><span id="count"></span></div>
+<div class="scroll"><div id="pages" style="zoom:.7"></div></div></section>
+
+<section id="bak"><h2>Backup ទិន្នន័យ</h2>
+<button class="b" id="exp">Backup ជា Excel</button>
+<label class="b">នាំចូល Backup វិញ<input type="file" class="imp" accept=".xlsx" hidden></label>
+<button class="b x" id="wipe">លុបសិស្សទាំងអស់</button></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),KEY='studentCards';
+let D={set:{km:'វិទ្យាល័យ ប៉ោយប៉ែត ក្រុង',en:'POIPET KRONG HIGH SCHOOL',year:'2026',place:'វិ.ប៉.ប៉.ក្រ',date:'2026-11-05',boss:'',logo:''},st:[]},edit=null;
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)D=x}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){alert('មិនអាចរក្សាទុកបានទេ (ទំហំផ្ទុកអាចពេញ)។ សូម Backup ជា Excel ឥឡូវនេះ។')}}
+const kn=s=>String(s).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dmy=s=>s?s.split('-').reverse().join('-'):'';
+const months='មករា កុម្ភៈ មីនា មេសា ឧសភា មិថុនា កក្កដា សីហា កញ្ញា តុលា វិច្ឆិកា ធ្នូ'.split(' ');
+const kdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return`ថ្ងៃទី${kn(d)} ខែ${months[m-1]} ឆ្នាំ ${kn(y)}`};
+const sorted=()=>[...D.st].sort((a,b)=>a.cls.localeCompare(b.cls,undefined,{numeric:true})||a.name.localeCompare(b.name,'km'));
+function shrink(file,w,h,type){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;const f=type=='image/png'?Math.min:Math.max,r=f(w/i.width,h/i.height);x.drawImage(i,(w-i.width*r)/2,(h-i.height*r)/2,i.width*r,i.height*r);URL.revokeObjectURL(u);ok(c.toDataURL(type,.7))};i.onerror=no;i.src=u})}
+function card(s){const S=D.set,y=+S.year,T=(top,size,html,cls='',font='')=>`<div class="${cls}" style="top:${top}mm;font-size:${size}mm;${font?'font-family:var(--m)':''}">${html}</div>`;
+return`<article class="c">${T(1,2.6,'ព្រះរាជាណាចក្រកម្ពុជា','k')}<div class="band"></div>${T(5,2.3,'ជាតិ សាសនា ព្រះមហាក្សត្រ','k')}${S.logo?`<img class="logo" src="${S.logo}">`:''}
+<div style="left:12mm;top:11mm;font:2.6mm/1.8 var(--m)">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold 2.4mm serif">${esc(S.en)}</div><div style="left:2mm;right:2mm;top:27mm;height:.7mm;background:#6f8aa3"></div>
+${T(29,3.8,'ប័ណ្ណសម្គាល់ខ្លួនសិស្ស','red',1)}${T(37,2.8,'STUDENT’S CARD','blue')}
+${T(42,2.4,`ឆ្នាំសិក្សា ${kn(y)}-${kn(y+1)}`,'blue')}
+<div class="info">${[['ថ្នាក់ទី',esc(s.cls),'red'],['អត្តលេខ',esc(s.id),''],['គោត្តនាម នាម',esc(s.name),''],['ភេទ',esc(s.sex),''],['ថ្ងៃខែឆ្នាំកំណើត',dmy(s.dob),'blue']].map(([l,v,c])=>`<span>${l}</span><span>:</span><span class="${c}">${v}</span>`).join('')}</div>
+<div style="top:65mm;font-size:2mm;text-align:right;right:2mm">${esc(S.place)}, ${kdate(S.date)}</div>
+<div style="left:24mm;top:68mm;font:2.7mm var(--m);color:var(--n)">នាយកសាលា</div>
+<div style="left:24mm;top:85mm;font:2.7mm var(--m)" class="red">${esc(S.boss)}</div>
+${s.photo?`<img class="ph" src="${s.photo}">`:'<span class="ph"></span>'}</article>`}
+function table(){const q=$('q').value.toLowerCase();$('tb').innerHTML='<tr><th>រូប<th>អត្តលេខ<th>ឈ្មោះ<th>ភេទ<th>កំណើត<th>ថ្នាក់<th></tr>'+(sorted().filter(s=>(s.id+s.name+s.cls).toLowerCase().includes(q)).map(s=>`<tr><td>${s.photo?`<img src="${s.photo}">`:''}<td>${esc(s.id)}<td>${esc(s.name)}<td>${esc(s.sex)}<td>${dmy(s.dob)}<td>${esc(s.cls)}<td><button class="b" data-e="${esc(s.id)}">កែ</button><button class="b x" data-d="${esc(s.id)}">លុប</button></tr>`).join('')||'<tr><td colspan="7">មិនទាន់មានសិស្ស។ បញ្ចូលខាងលើ ឬនាំចូលពី Excel។</tr>')}
+function picks(){const m=$('mode').value,old=$('pick').value;const o=m=='cls'?[...new Set(sorted().map(s=>s.cls))].map(c=>[c,c]):m=='one'?sorted().map(s=>[s.id,`${s.cls} - ${s.name} (${s.id})`]):[];$('pick').innerHTML=o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(o.some(x=>x[0]==old))$('pick').value=old;$('pick').disabled=m=='all';pages()}
+function pages(){const m=$('mode').value,v=$('pick').value,l=sorted().filter(s=>m=='all'||(m=='cls'?s.cls==v:s.id==v));let h='';for(let i=0;i<l.length;i+=9)h+=`<div class="page">${l.slice(i,i+9).map(card).join('')}</div>`;$('pages').innerHTML=h;$('count').textContent=`${l.length} កាត, ${Math.ceil(l.length/9)} ទំព័រ`}
+const render=()=>{table();picks()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');render()});
+for(let y=2026;y<=2039;y++)$('year').add(new Option(`${kn(y)}-${kn(y+1)}`,y));
+document.querySelectorAll('[data-s]').forEach(e=>{e.value=D.set[e.dataset.s];e.onchange=()=>{D.set[e.dataset.s]=e.value;store()}});
+$('logo').onchange=async e=>{if(e.target.files[0]){D.set.logo=await shrink(e.target.files[0],120,150,'image/png');store()}};
+function reset(){edit=null;['id','name','dob','photo'].forEach(i=>$(i).value='')}
+$('clear').onclick=reset;
+$('save').onclick=async()=>{const s={};['id','name','sex','dob','cls'].forEach(k=>s[k]=$(k).value.trim());if(!s.id||!s.name||!s.cls)return alert('សូមបញ្ចូលអត្តលេខ ឈ្មោះ និងថ្នាក់។');if(s.id!==edit&&D.st.some(x=>x.id===s.id))return alert('អត្តលេខនេះមានរួចហើយ។');const old=D.st.find(x=>x.id===edit),f=$('photo').files[0];s.photo=f?await shrink(f,180,222,'image/jpeg'):old?.photo||'';if(old)D.st[D.st.indexOf(old)]=s;else D.st.push(s);store();reset();table()};
+$('tb').onclick=e=>{const{e:ed,d}=e.target.dataset;if(ed){const s=D.st.find(x=>x.id===ed);edit=ed;['id','name','sex','dob','cls'].forEach(k=>$(k).value=s[k]);scrollTo(0,0)}if(d&&confirm('លុបសិស្សនេះ?')){D.st=D.st.filter(x=>x.id!==d);store();table()}};
+$('photos').onchange=async e=>{let n=0;for(const f of e.target.files){const s=D.st.find(x=>x.id===f.name.replace(/\.[^.]+$/,''));if(s){s.photo=await shrink(f,180,222,'image/jpeg');n++}}store();table();alert(`បានភ្ជាប់រូបថត ${n}/${e.target.files.length}`);e.target.value=''};
+const H=['អត្តលេខ','ឈ្មោះ','ភេទ','ថ្ងៃខែឆ្នាំកំណើត','ថ្នាក់','រូបថត'],F=['id','name','sex','dob','cls','photo'];
+function xlsx(rows,name,settings){const w=XLSX.utils.book_new(),a=XLSX.utils.aoa_to_sheet([H,...rows]);a['!cols']=[10,24,8,20,8,12].map(wch=>({wch}));XLSX.utils.book_append_sheet(w,a,'Students');if(settings)XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(Object.entries(D.set)),'Settings');XLSX.writeFile(w,name)}
+$('tpl').onclick=()=>xlsx([['8948','ឈ្មោះគំរូ','ស្រី','28-10-2013','9A','']],'student-template.xlsx');
+$('exp').onclick=()=>xlsx(D.st.map(s=>F.map(k=>k=='dob'?dmy(s[k]):s[k])),'student-cards-backup.xlsx',true);
+function iso(v){if(typeof v=='number'){const d=XLSX.SSF.parse_date_code(v);v=`${d.d}-${d.m}-${d.y}`}let p=String(v).trim().split(/[-\/.]/);if(p.length!=3)return'';if(p[0].length!=4)p.reverse();return`${p[0]}-${p[1].padStart(2,'0')}-${p[2].padStart(2,'0')}`}
+document.querySelectorAll('.imp').forEach(el=>el.onchange=async()=>{try{const w=XLSX.read(await el.files[0].arrayBuffer()),rows=XLSX.utils.sheet_to_json(w.Sheets.Students||w.Sheets[w.SheetNames[0]],{defval:''});let n=0,skip=0;for(const r of rows){const s={};F.forEach((k,i)=>s[k]=String(r[H[i]]??'').trim());s.dob=iso(r[H[3]]);if(!s.id||!s.name){skip++;continue}const i=D.st.findIndex(x=>x.id===s.id);if(i<0)D.st.push(s);else{s.photo=s.photo||D.st[i].photo;D.st[i]=s}if(!s.photo.startsWith('data:image/'))s.photo='';else s.photo=s.photo.replace(/["<>]/g,'');n++}if(w.Sheets.Settings){XLSX.utils.sheet_to_json(w.Sheets.Settings,{header:1}).forEach(([k,v])=>{if(k in D.set)D.set[k]=String(v??'')});if(!D.set.logo.startsWith('data:image/'))D.set.logo='';D.set.logo=D.set.logo.replace(/["<>]/g,'');document.querySelectorAll('[data-s]').forEach(e=>e.value=D.set[e.dataset.s])}store();render();alert(`បាននាំចូល ${n} នាក់, រំលង ${skip}`)}catch(e){alert('មិនអាចអាន File នេះបានទេ។ សូមប្រើ File គំរូ។')}el.value=''});
+$('wipe').onclick=()=>{if(confirm('លុបសិស្សទាំងអស់? សូម Backup ជាមុន។')){D.st=[];store();render()}};
+$('mode').onchange=picks;$('pick').onchange=pages;$('go').onclick=()=>print();
+render();
+</script><div id="lock" style="position:fixed;inset:0;z-index:99;background:#1d3557;display:flex;align-items:center;justify-content:center;padding:16px">
+<div style="background:#fff;border-radius:12px;padding:22px;width:340px;max-height:100%;overflow:auto">
+<h2>ត្រូវការការអនុញ្ញាត</h2><p>លេខម៉ាស៊ីន៖ <b id="mid" style="font:20px monospace;user-select:all"></b></p>
+<label>លេខកូដអនុញ្ញាត (ទទួលពី admin)<input id="code"></label><button class="b" id="enter">ចូលប្រើ</button>
+<details><summary>សម្រាប់ admin</summary><label>លេខសម្ងាត់ admin<input type="password" id="pw"></label><label>លេខម៉ាស៊ីនដែលស្នើ<input id="target"></label><button class="b" id="gen">អនុញ្ញាត / បង្កើតកូដ</button><p id="out" style="font:20px monospace;user-select:all"></p></details></div></div>
+<script>
+(async()=>{const g=i=>document.getElementById(i),H='8c2f9850d042f296f13b98048cd467de3f8125270efb7942cd5ee22e15592d77';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+const code=async m=>(await sha(m+'|'+H)).slice(0,8);
+let m,c;try{m=localStorage.getItem('machineId');c=localStorage.getItem('machineCode')}catch(e){}
+if(!m){m=[...crypto.getRandomValues(new Uint8Array(4))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();try{localStorage.setItem('machineId',m)}catch(e){}}
+g('mid').textContent=m;g('target').value=m;
+const open=v=>{try{localStorage.setItem('machineCode',v)}catch(e){}g('lock').remove()};
+if(c===await code(m))return g('lock').remove();
+g('enter').onclick=async()=>{const v=g('code').value.trim().toUpperCase();v===await code(m)?open(v):alert('លេខកូដមិនត្រឹមត្រូវ')};
+g('gen').onclick=async()=>{if((await sha(g('pw').value)).toLowerCase()!==H)return alert('លេខសម្ងាត់ admin មិនត្រឹមត្រូវ');const t=g('target').value.trim().toUpperCase(),v=await code(t);g('pw').value='';t===m?open(v):g('out').textContent=v};
+})();
+</script>
+</body></html>
