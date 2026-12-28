@@ -42,6 +42,7 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 .c{border:.2mm solid #cfcabb;background:#fbfaf5}
 .c::after{content:"";position:absolute;inset:.6mm;border:1.8mm solid #9db3bc;z-index:4;pointer-events:none}
 .c .in{width:63mm;height:91.7mm;right:auto;top:-.2mm;left:-.2mm;transform:scale(.915)}
+.c .band{left:2.3mm;right:2.3mm;top:2.3mm;height:26.4mm;background-size:106% 108%;background-position:center}
 </style><link rel="icon" href="https://cdn-icons-png.flaticon.com/128/18725/18725709.png"><link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/128/18725/18725709.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d3557">
 </head><body>
 <nav><h1>ប្រព័ន្ធធ្វើកាតសិស្ស</h1>
@@ -106,7 +107,7 @@ const kdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return`ថ្ងៃទ�
 const sorted=()=>[...D.st].sort((a,b)=>a.cls.localeCompare(b.cls,undefined,{numeric:true})||a.name.localeCompare(b.name,'km'));
 function shrink(file,w,h,type){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;const f=type=='image/png'?Math.min:Math.max,r=f(w/i.width,h/i.height);x.drawImage(i,(w-i.width*r)/2,(h-i.height*r)/2,i.width*r,i.height*r);URL.revokeObjectURL(u);ok(c.toDataURL(type,.7))};i.onerror=no;i.src=u})}
 function card(s){const S=D.set,y=+S.year,T=(top,size,html,cls='',font='')=>`<div class="${cls}" style="top:${top}mm;font-size:${size}mm;${font?'font-family:var(--m)':''}">${html}</div>`;
-return`<article class="c"><div class="in"><div class="band"></div>${T(1,2.6,'ព្រះរាជាណាចក្រកម្ពុជា','k')}${T(5,2.3,'ជាតិ សាសនា ព្រះមហាក្សត្រ','k')}<img class="logo" src="${S.logo||EMBLEM}">
+return`<article class="c"><div class="band"></div><div class="in">${T(1,2.6,'ព្រះរាជាណាចក្រកម្ពុជា','k')}${T(5,2.3,'ជាតិ សាសនា ព្រះមហាក្សត្រ','k')}<img class="logo" src="${S.logo||EMBLEM}">
 <div class="sname" data-drag="c" style="left:${S.cx}mm;top:${S.cy}mm;font-size:${+S.fs}px">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold ${+S.fe}px serif">${esc(S.en)}</div><div style="left:-.5mm;right:-.5mm;top:27mm;height:1.2mm;background:#7f94ad"></div>
 ${T(29,3.8,'ប័ណ្ណសម្គាល់ខ្លួនសិស្ស','red',1)}${T(37,2.8,'STUDENT’S CARD','blue')}
 ${T(42,2.4,`ឆ្នាំសិក្សា ${kn(y)}-${kn(y+1)}`,'blue')}
