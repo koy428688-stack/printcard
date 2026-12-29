@@ -43,6 +43,7 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 .c::after{content:"";position:absolute;inset:.6mm;border:1.8mm solid #9db3bc;z-index:4;pointer-events:none}
 .c .in{width:63mm;height:91.7mm;right:auto;top:-.2mm;left:-.2mm;transform:scale(.915)}
 .c .band{left:2.3mm;right:2.3mm;top:2.3mm;height:26.4mm;background-size:106% 108%;background-position:center}
+.c .info .vn,.c .info .vc{font-weight:700}
 </style><link rel="icon" href="https://cdn-icons-png.flaticon.com/128/18725/18725709.png"><link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/128/18725/18725709.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d3557">
 </head><body>
 <nav><h1>ប្រព័ន្ធធ្វើកាតសិស្ស</h1>
@@ -80,6 +81,10 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 <label>ថ្នាក់ / សិស្ស<select id="pick"></select></label>
 <label>ទំហំ Font ឈ្មោះសាលា<input type="range" data-live="fs" min="8" max="24" step="0.5"></label>
 <label>ទំហំ Font ឈ្មោះអង់គ្លេស<input type="range" data-live="fe" min="6" max="16" step="0.5"></label>
+<label>ទំហំអក្សរ ឈ្មោះសិស្ស<input type="range" data-live="nfs" min="6" max="13" step="0.5"></label>
+<label>ពណ៌ ឈ្មោះសិស្ស<input type="color" data-live="ncol" style="height:34px"></label>
+<label>ទំហំអក្សរ ថ្នាក់<input type="range" data-live="cfs" min="6" max="13" step="0.5"></label>
+<label>ពណ៌ ថ្នាក់<input type="color" data-live="ccol" style="height:34px"></label>
 <label><input type="checkbox" id="noboss" style="display:inline;width:auto"> ដកពាក្យ «នាយកសាលា» ចេញ</label>
 <label>ត្រាសាលា<input type="file" id="stamp" accept="image/*"></label>
 <label>ទំហំត្រា<input type="range" data-live="sw" min="10" max="35"></label></div>
@@ -111,7 +116,7 @@ return`<article class="c"><div class="band"></div><div class="in">${T(1,2.6,'ព
 <div class="sname" data-drag="c" style="left:${S.cx}mm;top:${S.cy}mm;font-size:${+S.fs}px">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold ${+S.fe}px serif">${esc(S.en)}</div><div style="left:-.5mm;right:-.5mm;top:27mm;height:1.2mm;background:#7f94ad"></div>
 ${T(29,3.8,'ប័ណ្ណសម្គាល់ខ្លួនសិស្ស','red',1)}${T(37,2.8,'STUDENT’S CARD','blue')}
 ${T(42,2.4,`ឆ្នាំសិក្សា ${kn(y)}-${kn(y+1)}`,'blue')}
-<div class="info">${[['ថ្នាក់ទី',esc(s.cls),'red'],['អត្តលេខ',esc(s.id),''],['គោត្តនាម នាម',esc(s.name),''],['ភេទ',esc(s.sex),''],['ថ្ងៃខែឆ្នាំកំណើត',dmy(s.dob),'blue']].map(([l,v,c])=>`<span>${l}</span><span>:</span><span class="${c}">${v}</span>`).join('')}</div>
+<div class="info">${[['ថ្នាក់ទី',esc(s.cls),'vc'],['អត្តលេខ',esc(s.id),''],['គោត្តនាម នាម',esc(s.name),'vn'],['ភេទ',esc(s.sex),''],['ថ្ងៃខែឆ្នាំកំណើត',dmy(s.dob),'blue']].map(([l,v,c])=>`<span>${l}</span><span>:</span><span class="${c}" style="${c=='vc'?`font-size:${+S.cfs}px;color:${esc(S.ccol)}`:c=='vn'?`font-size:${+S.nfs}px;color:${esc(S.ncol)}`:''}">${v}</span>`).join('')}</div>
 <div style="top:65mm;font-size:2.4mm;font-family:var(--t);text-align:right;right:2mm">${esc(S.place)}, ${kdate(S.date)}</div>
 ${S.noboss?'':'<div style="left:24mm;top:68mm;font:2.7mm var(--m);color:var(--n)">នាយកសាលា</div>'}
 <div data-drag="b" style="left:${S.bx}mm;top:${S.by}mm;font:2.7mm var(--m)" class="sname red">${esc(S.boss)}</div>
@@ -140,7 +145,7 @@ return a.slice(1).filter(r=>/^\d+$/.test(t(r[0]))&&t(r[1])&&(t(r[2])||t(r[3]))).
 document.querySelectorAll('.imp').forEach(el=>el.onchange=async()=>{try{const w=XLSX.read(await el.files[0].arrayBuffer()),rows=readRows(w.Sheets.Students||w.Sheets[w.SheetNames[0]]);let n=0,skip=0;for(const r of rows){const s={};F.forEach((k,i)=>s[k]=String(r[H[i]]??'').trim());s.dob=iso(r[H[3]]);if(!s.id||!s.name){skip++;continue}const i=D.st.findIndex(x=>x.id===s.id);if(i<0)D.st.push(s);else{s.photo=s.photo||D.st[i].photo;D.st[i]=s}if(!s.photo.startsWith('data:image/'))s.photo='';else s.photo=s.photo.replace(/["<>]/g,'');n++}if(w.Sheets.Settings){XLSX.utils.sheet_to_json(w.Sheets.Settings,{header:1}).forEach(([k,v])=>{if(k in D.set)D.set[k]=String(v??'')});if(!D.set.logo.startsWith('data:image/'))D.set.logo='';D.set.logo=D.set.logo.replace(/["<>]/g,'');if(!D.set.stamp.startsWith('data:image/'))D.set.stamp='';D.set.stamp=D.set.stamp.replace(/["<>]/g,'');document.querySelectorAll('[data-live]').forEach(e=>e.value=D.set[e.dataset.live]);$('noboss').checked=!!D.set.noboss;document.querySelectorAll('[data-s]').forEach(e=>e.value=D.set[e.dataset.s])}store();render();alert(`បាននាំចូល ${n} នាក់, រំលង ${skip}`)}catch(e){alert('មិនអាចអាន File នេះបានទេ។ សូមប្រើ File គំរូ។')}el.value=''});
 $('wipe').onclick=()=>{if(confirm('លុបសិស្សទាំងអស់? សូម Backup ជាមុន។')){D.st=[];store();render()}};
 $('mode').onchange=picks;$('pick').onchange=pages;$('go').onclick=()=>print();
-D.set={bx:43.5,by:84.5,fe:'9',noboss:'',fs:'16',cx:36.5,cy:10.5,sx:25,sy:66,sw:'22',stamp:'',...D.set};
+D.set={nfs:'9',cfs:'9',ncol:'#222222',ccol:'#c8202f',bx:43.5,by:84.5,fe:'9',noboss:'',fs:'16',cx:36.5,cy:10.5,sx:25,sy:66,sw:'22',stamp:'',...D.set};
 async function fit(f,w,h){let u;do{u=await shrink(f,Math.round(w),Math.round(h),'image/png');w*=.85;h*=.85}while(u.length>32000);return u}
 document.querySelectorAll('[data-live]').forEach(e=>{e.value=D.set[e.dataset.live];e.oninput=()=>{D.set[e.dataset.live]=e.value;store();pages()}});
 $('stamp').onchange=async e=>{if(e.target.files[0]){D.set.stamp=await fit(e.target.files[0],220,220);store();pages()}};
