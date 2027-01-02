@@ -112,7 +112,7 @@ const dmy=s=>s?s.split('-').reverse().join('-'):'';
 const months='មករា កុម្ភៈ មីនា មេសា ឧសភា មិថុនា កក្កដា សីហា កញ្ញា តុលា វិច្ឆិកា ធ្នូ'.split(' ');
 const kdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return`ថ្ងៃទី${kn(d)} ខែ${months[m-1]} ឆ្នាំ ${kn(y)}`};
 const sorted=()=>[...D.st].sort((a,b)=>a.cls.localeCompare(b.cls,undefined,{numeric:true})||a.name.localeCompare(b.name,'km'));
-function shrink(file,w,h,type){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;const f=type=='image/png'?Math.min:Math.max,r=f(w/i.width,h/i.height);x.drawImage(i,(w-i.width*r)/2,(h-i.height*r)/2,i.width*r,i.height*r);URL.revokeObjectURL(u);ok(c.toDataURL(type,.7))};i.onerror=no;i.src=u})}
+function shrink(file,w,h,type){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=w;c.height=h;const f=type=='image/png'?Math.min:Math.max,r=f(w/i.width,h/i.height);x.drawImage(i,(w-i.width*r)/2,type=='image/jpeg'?0:(h-i.height*r)/2,i.width*r,i.height*r);URL.revokeObjectURL(u);ok(c.toDataURL(type,.7))};i.onerror=no;i.src=u})}
 function card(s){const S=D.set,y=+S.year,T=(top,size,html,cls='',font='')=>`<div class="${cls}" style="top:${top}mm;font-size:${size}mm;${font?'font-family:var(--m)':''}">${html}</div>`;
 return`<article class="c"><div class="band"></div><div class="in">${T(1,2.6,'ព្រះរាជាណាចក្រកម្ពុជា','k')}${T(5,2.3,'ជាតិ សាសនា ព្រះមហាក្សត្រ','k')}<img class="logo" src="${S.logo||EMBLEM}">
 <div class="sname" data-drag="c" style="left:${S.cx}mm;top:${S.cy}mm;font-size:${+S.fs}px">${esc(S.km)}</div><div style="left:12mm;top:22mm;font:bold ${+S.fe}px serif">${esc(S.en)}</div><div style="left:-.5mm;right:-.5mm;top:27mm;height:1.2mm;background:#7f94ad"></div>
@@ -131,10 +131,10 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 for(let y=2026;y<=2039;y++)$('year').add(new Option(`${kn(y)}-${kn(y+1)}`,y));
 document.querySelectorAll('[data-s]').forEach(e=>{e.value=D.set[e.dataset.s];e.onchange=()=>{D.set[e.dataset.s]=e.value;store()}});
 $('logo').onchange=async e=>{if(e.target.files[0]){D.set.logo=await fit(e.target.files[0],120,150);store()}};
-function reset(){edit=null;['id','name','dob','photo'].forEach(i=>$(i).value='')}
+function reset(){edit=null;cropped='';['id','name','dob','photo'].forEach(i=>$(i).value='')}
 $('clear').onclick=reset;
-$('save').onclick=async()=>{const s={};['id','name','sex','dob','cls'].forEach(k=>s[k]=$(k).value.trim());if(!s.id||!s.name||!s.cls)return alert('សូមបញ្ចូលអត្តលេខ ឈ្មោះ និងថ្នាក់។');if(s.id!==edit&&D.st.some(x=>x.id===s.id))return alert('អត្តលេខនេះមានរួចហើយ។');const old=D.st.find(x=>x.id===edit),f=$('photo').files[0];s.photo=f?await shrink(f,180,222,'image/jpeg'):old?.photo||'';if(old)D.st[D.st.indexOf(old)]=s;else D.st.push(s);store();reset();table()};
-$('tb').onclick=e=>{const{e:ed,d}=e.target.dataset;if(ed){const s=D.st.find(x=>x.id===ed);edit=ed;['id','name','sex','dob','cls'].forEach(k=>$(k).value=s[k]);scrollTo(0,0)}if(d&&confirm('លុបសិស្សនេះ?')){D.st=D.st.filter(x=>x.id!==d);store();table()}};
+$('save').onclick=async()=>{const s={};['id','name','sex','dob','cls'].forEach(k=>s[k]=$(k).value.trim());if(!s.id||!s.name||!s.cls)return alert('សូមបញ្ចូលអត្តលេខ ឈ្មោះ និងថ្នាក់។');if(s.id!==edit&&D.st.some(x=>x.id===s.id))return alert('អត្តលេខនេះមានរួចហើយ។');const old=D.st.find(x=>x.id===edit);s.photo=cropped||old?.photo||'';if(old)D.st[D.st.indexOf(old)]=s;else D.st.push(s);store();reset();table()};
+$('tb').onclick=e=>{const{e:ed,d}=e.target.dataset;if(ed){const s=D.st.find(x=>x.id===ed);edit=ed;cropped='';$('photo').value='';['id','name','sex','dob','cls'].forEach(k=>$(k).value=s[k]);scrollTo(0,0)}if(d&&confirm('លុបសិស្សនេះ?')){D.st=D.st.filter(x=>x.id!==d);store();table()}};
 $('photos').onchange=async e=>{let n=0;for(const f of e.target.files){const s=D.st.find(x=>x.id===f.name.replace(/\.[^.]+$/,''));if(s){s.photo=await shrink(f,180,222,'image/jpeg');n++}}store();table();alert(`បានភ្ជាប់រូបថត ${n}/${e.target.files.length}`);e.target.value=''};
 const H=['អត្តលេខ','ឈ្មោះ','ភេទ','ថ្ងៃខែឆ្នាំកំណើត','ថ្នាក់','រូបថត'],F=['id','name','sex','dob','cls','photo'];
 function xlsx(rows,name,settings){const w=XLSX.utils.book_new(),a=XLSX.utils.aoa_to_sheet([H,...rows]);a['!cols']=[10,24,8,20,8,12].map(wch=>({wch}));XLSX.utils.book_append_sheet(w,a,'Students');if(settings)XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(Object.entries(D.set)),'Settings');XLSX.writeFile(w,name)}
@@ -159,6 +159,22 @@ $('pages').onpointerdown=e=>{const el=e.target.closest('[data-drag]');if(!el)ret
 addEventListener('pointermove',e=>{if(!drag)return;const{k,x,y,a,b,mm}=drag,X=Math.max(0,Math.min(k=='c'?63:58,a+(e.clientX-x)/mm)),Y=Math.max(0,Math.min(87,b+(e.clientY-y)/mm));D.set[k+'x']=X;D.set[k+'y']=Y;document.querySelectorAll(`[data-drag="${k}"]`).forEach(el=>{el.style.left=X+'mm';el.style.top=Y+'mm'})});
 addEventListener('pointerup',()=>{if(drag){drag=null;store()}});
 addEventListener('pointercancel',()=>{if(drag){drag=null;store()}});
+let cropped='',ci=null,cz=1,cx0=0,cy0=0,cp=null;
+const box=document.createElement('div');box.className='no';box.hidden=true;box.style.cssText='position:fixed;inset:0;z-index:90;background:#000b;display:flex;align-items:center;justify-content:center;padding:10px';
+box.innerHTML='<div style="background:#fff;border-radius:10px;padding:14px;text-align:center;max-height:100%;overflow:auto;width:300px;max-width:100%"><p>អូសរូប ហើយពង្រីក/បង្រួម ឲ្យក្បាលនៅក្នុងស៊ុម</p><canvas id="cv" width="255" height="315" style="max-width:100%;border:1px solid #333;touch-action:none;cursor:move"></canvas><select id="cs"><option value="card">ទំហំកាត</option><option value="sq">ការ៉េ (Square)</option></select><input type="range" id="cr" min="0.5" max="3" step="0.01"><button class="b" id="cok">យល់ព្រម</button><button class="b x" id="cno">បោះបង់</button></div>';
+document.body.append(box);box.style.display='none';
+const show=v=>{box.hidden=!v;box.style.display=v?'flex':'none'};
+const fh=()=>$('cs').value=='sq'?255:315;
+function paint(){const c=$('cv'),x=c.getContext('2d');c.height=fh();x.fillStyle='#fff';x.fillRect(0,0,255,c.height);const r=Math.max(255/ci.width,c.height/ci.height)*cz;x.drawImage(ci,cx0,cy0,ci.width*r,ci.height*r)}
+function center(){cz=1;$('cr').value=1;const r=Math.max(255/ci.width,fh()/ci.height);cx0=(255-ci.width*r)/2;cy0=0;paint()}
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);ci=i;show(true);center()};i.onerror=()=>alert('មិនអាចបើករូបនេះបានទេ');i.src=u};
+$('cs').onchange=center;
+$('cr').oninput=e=>{const n=+e.target.value,k=n/cz;cx0=127.5-(127.5-cx0)*k;cy0=fh()/2-(fh()/2-cy0)*k;cz=n;paint()};
+$('cv').onpointerdown=e=>{cp=[e.clientX,e.clientY];$('cv').setPointerCapture(e.pointerId)};
+$('cv').onpointermove=e=>{if(!cp)return;const k=255/$('cv').getBoundingClientRect().width;cx0+=(e.clientX-cp[0])*k;cy0+=(e.clientY-cp[1])*k;cp=[e.clientX,e.clientY];paint()};
+$('cv').onpointerup=$('cv').onpointercancel=()=>cp=null;
+$('cok').onclick=()=>{const o=document.createElement('canvas');o.width=180;o.height=222;const x=o.getContext('2d'),h=fh()*180/255;x.fillStyle='#fff';x.fillRect(0,0,180,222);x.drawImage($('cv'),0,(222-h)/2,180,h);cropped=o.toDataURL('image/jpeg',.8);show(false)};
+$('cno').onclick=()=>{$('photo').value='';show(false)};
 render();
 </script><div id="lock" style="position:fixed;inset:0;z-index:98;background:#1d3557;display:flex;align-items:center;justify-content:center;padding:16px">
 <div style="background:#fff;border-radius:12px;padding:22px;width:340px;max-height:100%;overflow:auto">
