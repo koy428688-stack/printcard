@@ -44,6 +44,7 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 .c .in{width:63mm;height:91.7mm;right:auto;top:-.2mm;left:-.2mm;transform:scale(.915)}
 .c .band{left:2.3mm;right:2.3mm;top:2.3mm;height:26.4mm;background-size:106% 108%;background-position:center}
 .c .info .vn,.c .info .vc{font-weight:700}
+.c .ph{bottom:auto;z-index:2}
 </style><link rel="icon" href="https://cdn-icons-png.flaticon.com/128/18725/18725709.png"><link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/128/18725/18725709.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1d3557">
 </head><body>
 <nav><h1>ប្រព័ន្ធធ្វើកាតសិស្ស</h1>
@@ -85,6 +86,7 @@ td img{width:30px;height:38px;object-fit:cover;display:block}
 <label>ពណ៌ ឈ្មោះសិស្ស<input type="color" data-live="ncol" style="height:34px"></label>
 <label>ទំហំអក្សរ ថ្នាក់<input type="range" data-live="cfs" min="6" max="13" step="0.5"></label>
 <label>ពណ៌ ថ្នាក់<input type="color" data-live="ccol" style="height:34px"></label>
+<label>ទំហំកន្លែងរូបថត<input type="range" data-live="pw" min="12" max="30" step="0.5"></label>
 <label><input type="checkbox" id="noboss" style="display:inline;width:auto"> ដកពាក្យ «នាយកសាលា» ចេញ</label>
 <label>ត្រាសាលា<input type="file" id="stamp" accept="image/*"></label>
 <label>ទំហំត្រា<input type="range" data-live="sw" min="10" max="35"></label></div>
@@ -120,7 +122,7 @@ ${T(42,2.4,`ឆ្នាំសិក្សា ${kn(y)}-${kn(y+1)}`,'blue')}
 <div style="top:65mm;font-size:2.4mm;font-family:var(--t);text-align:right;right:2mm">${esc(S.place)}, ${kdate(S.date)}</div>
 ${S.noboss?'':'<div style="left:24mm;top:68mm;font:2.7mm var(--m);color:var(--n)">នាយកសាលា</div>'}
 <div data-drag="b" style="left:${S.bx}mm;top:${S.by}mm;font:2.7mm var(--m)" class="sname red">${esc(S.boss)}</div>
-${s.photo?`<img class="ph" src="${s.photo}">`:'<span class="ph"></span>'}${S.stamp?`<img class="stamp" data-drag="s" src="${S.stamp}" style="left:${S.sx}mm;top:${S.sy}mm;width:${+S.sw}mm">`:''}</div></article>`}
+${s.photo?`<img class="ph" src="${s.photo}" data-drag="p" style="left:${S.px}mm;top:${S.py}mm;width:${+S.pw}mm;height:${S.pw*21/17}mm">`:'<span class="ph" data-drag="p" style="left:${S.px}mm;top:${S.py}mm;width:${+S.pw}mm;height:${S.pw*21/17}mm"></span>'}${S.stamp?`<img class="stamp" data-drag="s" src="${S.stamp}" style="left:${S.sx}mm;top:${S.sy}mm;width:${+S.sw}mm">`:''}</div></article>`}
 function table(){const q=$('q').value.toLowerCase();$('tb').innerHTML='<tr><th>រូប<th>អត្តលេខ<th>ឈ្មោះ<th>ភេទ<th>កំណើត<th>ថ្នាក់<th></tr>'+(sorted().filter(s=>(s.id+s.name+s.cls).toLowerCase().includes(q)).map(s=>`<tr><td>${s.photo?`<img src="${s.photo}">`:''}<td>${esc(s.id)}<td>${esc(s.name)}<td>${esc(s.sex)}<td>${dmy(s.dob)}<td>${esc(s.cls)}<td><button class="b" data-e="${esc(s.id)}">កែ</button><button class="b x" data-d="${esc(s.id)}">លុប</button></tr>`).join('')||'<tr><td colspan="7">មិនទាន់មានសិស្ស។ បញ្ចូលខាងលើ ឬនាំចូលពី Excel។</tr>')}
 function picks(){const m=$('mode').value,old=$('pick').value;const o=m=='cls'?[...new Set(sorted().map(s=>s.cls))].map(c=>[c,c]):m=='one'?sorted().map(s=>[s.id,`${s.cls} - ${s.name} (${s.id})`]):[];$('pick').innerHTML=o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');if(o.some(x=>x[0]==old))$('pick').value=old;$('pick').disabled=m=='all';pages()}
 function pages(){const m=$('mode').value,v=$('pick').value,l=sorted().filter(s=>m=='all'||(m=='cls'?s.cls==v:s.id==v));let h='';for(let i=0;i<l.length;i+=9)h+=`<div class="page">${l.slice(i,i+9).map(card).join('')}</div>`;$('pages').innerHTML=h;$('count').textContent=`${l.length} កាត, ${Math.ceil(l.length/9)} ទំព័រ`}
@@ -145,12 +147,12 @@ return a.slice(1).filter(r=>/^\d+$/.test(t(r[0]))&&t(r[1])&&(t(r[2])||t(r[3]))).
 document.querySelectorAll('.imp').forEach(el=>el.onchange=async()=>{try{const w=XLSX.read(await el.files[0].arrayBuffer()),rows=readRows(w.Sheets.Students||w.Sheets[w.SheetNames[0]]);let n=0,skip=0;for(const r of rows){const s={};F.forEach((k,i)=>s[k]=String(r[H[i]]??'').trim());s.dob=iso(r[H[3]]);if(!s.id||!s.name){skip++;continue}const i=D.st.findIndex(x=>x.id===s.id);if(i<0)D.st.push(s);else{s.photo=s.photo||D.st[i].photo;D.st[i]=s}if(!s.photo.startsWith('data:image/'))s.photo='';else s.photo=s.photo.replace(/["<>]/g,'');n++}if(w.Sheets.Settings){XLSX.utils.sheet_to_json(w.Sheets.Settings,{header:1}).forEach(([k,v])=>{if(k in D.set)D.set[k]=String(v??'')});if(!D.set.logo.startsWith('data:image/'))D.set.logo='';D.set.logo=D.set.logo.replace(/["<>]/g,'');if(!D.set.stamp.startsWith('data:image/'))D.set.stamp='';D.set.stamp=D.set.stamp.replace(/["<>]/g,'');document.querySelectorAll('[data-live]').forEach(e=>e.value=D.set[e.dataset.live]);$('noboss').checked=!!D.set.noboss;document.querySelectorAll('[data-s]').forEach(e=>e.value=D.set[e.dataset.s])}store();render();alert(`បាននាំចូល ${n} នាក់, រំលង ${skip}`)}catch(e){alert('មិនអាចអាន File នេះបានទេ។ សូមប្រើ File គំរូ។')}el.value=''});
 $('wipe').onclick=()=>{if(confirm('លុបសិស្សទាំងអស់? សូម Backup ជាមុន។')){D.st=[];store();render()}};
 $('mode').onchange=picks;$('pick').onchange=pages;$('go').onclick=()=>print();
-D.set={nfs:'9',cfs:'9',ncol:'#222222',ccol:'#c8202f',bx:43.5,by:84.5,fe:'9',noboss:'',fs:'16',cx:36.5,cy:10.5,sx:25,sy:66,sw:'22',stamp:'',...D.set};
+D.set={px:3,py:67.7,pw:'17',nfs:'9',cfs:'9',ncol:'#222222',ccol:'#c8202f',bx:43.5,by:84.5,fe:'9',noboss:'',fs:'16',cx:36.5,cy:10.5,sx:25,sy:66,sw:'22',stamp:'',...D.set};
 async function fit(f,w,h){let u;do{u=await shrink(f,Math.round(w),Math.round(h),'image/png');w*=.85;h*=.85}while(u.length>32000);return u}
 document.querySelectorAll('[data-live]').forEach(e=>{e.value=D.set[e.dataset.live];e.oninput=()=>{D.set[e.dataset.live]=e.value;store();pages()}});
 $('stamp').onchange=async e=>{if(e.target.files[0]){D.set.stamp=await fit(e.target.files[0],220,220);store();pages()}};
 $('nostamp').onclick=()=>{D.set.stamp='';$('stamp').value='';store();pages()};
-$('repos').onclick=()=>{Object.assign(D.set,{cx:36.5,cy:10.5,sx:25,sy:66,bx:43.5,by:84.5});store();pages()};
+$('repos').onclick=()=>{Object.assign(D.set,{cx:36.5,cy:10.5,sx:25,sy:66,bx:43.5,by:84.5,px:3,py:67.7});store();pages()};
 $('noboss').checked=!!D.set.noboss;$('noboss').onchange=e=>{D.set.noboss=e.target.checked?'1':'';store();pages()};
 let drag=null;
 $('pages').onpointerdown=e=>{const el=e.target.closest('[data-drag]');if(!el)return;e.preventDefault();const k=el.dataset.drag;drag={k,x:e.clientX,y:e.clientY,a:+D.set[k+'x'],b:+D.set[k+'y'],mm:el.parentElement.getBoundingClientRect().width/63}};
